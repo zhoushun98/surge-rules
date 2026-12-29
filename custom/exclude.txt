@@ -1,0 +1,11 @@
+# 上游收了、但不想要的域名：每行一个，子域名一起去掉
+
+# Envato 是素材市场，不是 AI
+envato.com
+envato-static.com
+envatousercontent.com
+themeforest.net
+
+# LivePerson 是网站客服系统
+liveperson.net
+lpsnmedia.net
