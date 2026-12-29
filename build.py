@@ -116,7 +116,8 @@ def sort_key(rule):
     return (order, ipaddress.ip_network(value)) if kind.startswith("IP-CIDR") else (order, value)
 
 
-def write(name, note, rules):
+def render(name, note, rules):
+    """检查一份名单，没问题就返回文件内容，不写入。"""
     for rule in rules:
         for host in GUARD:
             if matches(rule, host):
@@ -124,8 +125,7 @@ def write(name, note, rules):
     lines = [f"# {note}", "# 自动生成，不要直接改：补充写在 custom/，见 README"]
     for kind, value in sorted(rules, key=sort_key):
         lines.append(f"{kind},{value}" + (",no-resolve" if kind in IP_TYPES else ""))
-    (ROOT / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{name}：{len(rules)} 条")
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -141,8 +141,14 @@ def main():
     claude = {rule for rule in claude if not is_covered(rule, claude)}
     ai = {rule for rule in ai - claude if not is_covered(rule, ai | claude)}
 
-    write("Claude.list", "Claude / Anthropic", claude)
-    write("AI.list", "Claude 以外的海外 AI，要放在 Claude.list 后面", ai)
+    # 两份都检查通过才写入，免得只更新一半
+    lists = {
+        "Claude.list": render("Claude.list", "Claude / Anthropic", claude),
+        "AI.list": render("AI.list", "Claude 以外的海外 AI，要放在 Claude.list 后面", ai),
+    }
+    for name, text in lists.items():
+        (ROOT / name).write_text(text, encoding="utf-8")
+        print(f"{name}：{len(read_lines(text))} 条")
 
 
 if __name__ == "__main__":
