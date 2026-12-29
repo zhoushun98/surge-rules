@@ -8,6 +8,7 @@ DOMAIN-WILDCARD,chatgpt-async-webps-prod-*.webpubsub.azure.com
 
 # ── Grok ──
 DOMAIN-SUFFIX,grokusercontent.com
+DOMAIN-SUFFIX,spacexsi.com
 
 # ── 谷歌 AI（普通谷歌服务不要写进来）──
 DOMAIN-SUFFIX,ai.google
